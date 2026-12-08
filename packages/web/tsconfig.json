@@ -6,7 +6,8 @@
     "outDir": "dist",
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "browser-rpc/types": ["../server/src/types.ts"]
     }
   },
   "include": ["src/**/*"]

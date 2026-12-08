@@ -157,6 +157,9 @@ bun run build
 
 # Start the dev server
 bun run dev:server -- --rpc https://mainnet.base.org
+
+# Format code before committing
+bun run format
 ```
 
 ## License
