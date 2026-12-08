@@ -59,6 +59,8 @@ When the script runs, it should:
 - `packages/web/src/components/ConnectButton.tsx` - Custom wallet selector with inline multi-wallet support
 - `packages/web/src/pages/Transaction.tsx` - Transaction review/execute page with chain/address mismatch detection
 - `packages/web/src/lib/wagmi.ts` - Dynamic wagmi config (fetches chain from proxy)
+- `packages/web/src/lib/decodeCalldata.ts` - Calldata decoding (selector lookup, nested `bytes` calls), lazy-loaded
+- `packages/web/src/components/DecodedCall.tsx` - Decoded function call view + `useDecodedCalldata` hook
 - `packages/web/src/hooks/usePendingTransaction.ts` - Fetch pending tx data
 - `packages/web/src/hooks/useServerConfig.ts` - Fetch server config (--from address)
 - `packages/web/src/index.css` - Theme variables, light/dark mode via prefers-color-scheme
@@ -86,6 +88,8 @@ When the script runs, it should:
 8. **Account handling**: The `--from` flag specifies the wallet address returned for `eth_accounts` and `eth_requestAccounts` calls. This is required for Hardhat, which queries the account for nonce lookups and gas estimation before submitting transactions. The address must match the wallet used in the browser.
 
 9. **UI Design System**: Industrial developer-tool aesthetic with sharp edges (no border-radius), system fonts (monospace for addresses/data), and automatic light/dark theming via CSS `prefers-color-scheme`. Teal accent color (#00E599 dark, #00A86B light). Custom wallet selector lists all detected injected wallets with inline display.
+
+11. **Calldata decoding**: The review page decodes transaction calldata with viem (no extra dependencies). Selectors resolve from a small built-in table, then from the Sourcify signature database (`api.4byte.sourcify.dev`; only the 4-byte selector is sent). A candidate signature is accepted only if re-encoding the decoded args reproduces the calldata exactly, and `bytes` args are decoded recursively (multicall, execute). Signatures not used by any verified contract are flagged. The decoder is a dynamically imported chunk to keep the main bundle small.
 
 10. **Address mismatch warning**: The UI fetches `--from` address via `/api/config` and warns if the connected wallet differs. This helps catch configuration errors before transaction submission.
 

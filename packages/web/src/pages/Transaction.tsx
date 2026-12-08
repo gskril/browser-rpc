@@ -12,6 +12,7 @@ import {
 
 import { useProxyChain } from '@/App'
 import { ConnectButton } from '@/components/ConnectButton'
+import { DecodedCall, useDecodedCalldata } from '@/components/DecodedCall'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -248,6 +249,8 @@ function TransactionDetails({
   const tx = request.transaction
   // Foundry uses "input" instead of "data"
   const txData = tx.data || tx.input
+  // Deployments carry bytecode, not calldata, so only decode calls
+  const { data: decoded } = useDecodedCalldata(tx.to ? txData : undefined)
 
   return (
     <div className="space-y-4">
@@ -270,8 +273,15 @@ function TransactionDetails({
           </span>
         </Field>
       )}
+      {tx.to && decoded && (
+        <Field label="Function">
+          <div className="bg-muted/50 border-border max-h-64 overflow-auto border p-3">
+            <DecodedCall call={decoded} />
+          </div>
+        </Field>
+      )}
       {txData && txData !== '0x' && (
-        <Field label="Data">
+        <Field label={decoded ? 'Raw Data' : 'Data'}>
           <code className="bg-muted/50 border-border block max-h-32 overflow-auto border p-3 font-mono text-xs break-all">
             {txData}
           </code>
