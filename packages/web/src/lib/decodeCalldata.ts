@@ -8,6 +8,8 @@ import {
   slice,
 } from 'viem'
 
+import { COMMON_SIGNATURES } from './commonSignatures'
+
 // Public signature database (formerly openchain.xyz), CORS-enabled. Only
 // queried after the user explicitly asks for it, and only the 4-byte
 // selector is sent, never the full calldata.
@@ -18,31 +20,6 @@ const SIGNATURE_LOOKUP_TIMEOUT_MS = 5_000
 // Max depth when decoding calldata nested inside `bytes` arguments
 // (e.g. multicall(bytes[]), execute(address,uint256,bytes)).
 const MAX_NESTING_DEPTH = 3
-
-// Common selectors decoded locally, without any network request.
-const KNOWN_SIGNATURES: Record<string, string> = {
-  '0xa9059cbb': 'transfer(address,uint256)',
-  '0x095ea7b3': 'approve(address,uint256)',
-  '0x23b872dd': 'transferFrom(address,address,uint256)',
-  '0x42842e0e': 'safeTransferFrom(address,address,uint256)',
-  '0xb88d4fde': 'safeTransferFrom(address,address,uint256,bytes)',
-  '0xf242432a': 'safeTransferFrom(address,address,uint256,uint256,bytes)',
-  '0x2eb2c2d6':
-    'safeBatchTransferFrom(address,address,uint256[],uint256[],bytes)',
-  '0xa22cb465': 'setApprovalForAll(address,bool)',
-  '0x40c10f19': 'mint(address,uint256)',
-  '0x42966c68': 'burn(uint256)',
-  '0xd0e30db0': 'deposit()',
-  '0x2e1a7d4d': 'withdraw(uint256)',
-  '0xac9650d8': 'multicall(bytes[])',
-  '0x5ae401dc': 'multicall(uint256,bytes[])',
-  '0x82ad56cb': 'aggregate3((address,bool,bytes)[])',
-  '0xf2fde38b': 'transferOwnership(address)',
-  '0x715018a6': 'renounceOwnership()',
-  '0x3659cfe6': 'upgradeTo(address)',
-  '0x4f1ef286': 'upgradeToAndCall(address,bytes)',
-  '0xb61d27f6': 'execute(address,uint256,bytes)',
-}
 
 export type SignatureSource = 'builtin' | 'sourcify'
 
@@ -57,10 +34,6 @@ export interface DecodedCall {
   signature: string
   functionName: string
   source: SignatureSource
-  // Whether any verified contract (anywhere, not necessarily the one being
-  // called) uses this signature. False means it only comes from
-  // user-submitted entries and may be a deliberate selector collision.
-  hasVerifiedContract: boolean
   // Other signatures that also decode and re-encode this exact calldata.
   // Non-empty means the selector is ambiguous.
   alternatives: string[]
@@ -83,6 +56,9 @@ export interface DecodeResult {
 interface SignatureCandidate {
   signature: string
   source: SignatureSource
+  // Some contract verified on Sourcify uses this exact signature. Only used
+  // to rank candidates: it's cheap to fake, so it isn't shown as a trust
+  // signal. Ambiguity is caught by the re-encode check instead.
   hasVerifiedContract: boolean
 }
 
@@ -137,7 +113,7 @@ async function getCandidates(
   selector: string,
   ctx: DecodeContext
 ): Promise<SignatureCandidate[]> {
-  const known = KNOWN_SIGNATURES[selector]
+  const known = COMMON_SIGNATURES[selector]
   if (known) {
     return [{ signature: known, source: 'builtin', hasVerifiedContract: true }]
   }
@@ -282,7 +258,6 @@ async function decodeCall(
     signature: best.candidate.signature,
     functionName: best.abiItem.name,
     source: best.candidate.source,
-    hasVerifiedContract: best.candidate.hasVerifiedContract,
     alternatives: rest.map((m) => m.candidate.signature),
     args: await Promise.all(
       best.abiItem.inputs.map((param, i) =>

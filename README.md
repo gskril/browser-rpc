@@ -135,7 +135,7 @@ The review page decodes calldata so you can see the function being called and it
 - **Other functions** can be decoded by pressing "Decode with Sourcify", which looks up the 4-byte selector in the [Sourcify signature database](https://docs.sourcify.dev/docs/api/#signature-database). Only the selector is sent.
 - **Nested calls**, such as the calls inside a `multicall`, are decoded too.
 
-Decoding is a best guess from the selector, not proof of what the contract does. The page warns you when a selector is ambiguous, when a signature isn't used by any verified contract, or when the `to` address isn't a contract.
+Decoding is a best guess from the selector, not proof of what the contract does. The page warns you when a selector is ambiguous or when the `to` address isn't a contract.
 
 ## Supported Methods
 

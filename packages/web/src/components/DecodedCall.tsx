@@ -129,11 +129,6 @@ function DecodedCall({ call }: { call: DecodedCallData }) {
     <div className="font-mono text-xs">
       <div className="flex flex-wrap items-baseline gap-x-2">
         <span className="text-primary break-all">{call.functionName}</span>
-        {call.source === 'sourcify' && !call.hasVerifiedContract && (
-          <span className="text-amber-500">
-            no verified contract uses this signature
-          </span>
-        )}
       </div>
       {call.alternatives.length > 0 && (
         <div className="mt-1 border-l-2 border-amber-500 pl-2 text-amber-500">
