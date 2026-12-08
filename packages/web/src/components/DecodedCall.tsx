@@ -68,25 +68,12 @@ export function CalldataSection({
             <DecodedCall call={call} />
           </div>
         )}
-        {call && (
-          <p className="text-muted-foreground mt-1.5 text-xs">
-            {call.source === 'builtin'
-              ? 'Guessed from the function selector using a built-in signature.'
-              : 'Guessed from the function selector using Sourcify.'}{' '}
-            Not checked against the contract at the To address.
-          </p>
-        )}
         {!call && isFetching && (
           <p className="text-muted-foreground font-mono text-xs">Decoding...</p>
         )}
         {!call && !isFetching && result && lookup && !result.lookupFailed && (
           <p className="text-muted-foreground font-mono text-xs">
             No matching signature found.
-          </p>
-        )}
-        {!call && !isFetching && result && !lookup && (
-          <p className="text-muted-foreground font-mono text-xs">
-            Unknown function.
           </p>
         )}
         {result?.lookupFailed && !isFetching && (
@@ -100,14 +87,14 @@ export function CalldataSection({
           </div>
         )}
         {result?.unresolved && !lookup && (
-          <div className="mt-2 flex flex-wrap items-center gap-3">
-            <Button variant="outline" size="sm" onClick={() => setLookup(true)}>
-              Decode with Sourcify
-            </Button>
-            <p className="text-muted-foreground text-xs">
-              Sends only the 4-byte selector(s) to api.4byte.sourcify.dev
-            </p>
-          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            className={call ? 'mt-2' : undefined}
+            onClick={() => setLookup(true)}
+          >
+            Decode with Sourcify
+          </Button>
         )}
       </Field>
 
