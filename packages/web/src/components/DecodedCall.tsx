@@ -47,6 +47,8 @@ export function CalldataSection({
   })
   const call = result?.call
   const hasNoCode = bytecodeLoaded && !bytecode
+  // Sourcify request in flight (first attempt or a retry)
+  const isLookingUp = lookup && isFetching
 
   return (
     <>
@@ -68,9 +70,6 @@ export function CalldataSection({
             <DecodedCall call={call} />
           </div>
         )}
-        {!call && isFetching && (
-          <p className="text-muted-foreground font-mono text-xs">Decoding...</p>
-        )}
         {!call && !isFetching && result && lookup && !result.lookupFailed && (
           <p className="text-muted-foreground font-mono text-xs">
             No matching signature found.
@@ -86,14 +85,23 @@ export function CalldataSection({
             </Button>
           </div>
         )}
-        {result?.unresolved && !lookup && (
+        {/* Stays visible, with a spinner, until the lookup finishes */}
+        {((result?.unresolved && !lookup) || isLookingUp) && (
           <Button
             variant="outline"
             size="sm"
-            className={call ? 'mt-2' : undefined}
+            className={`gap-2 disabled:opacity-70 ${call ? 'mt-2' : ''}`}
+            disabled={isLookingUp}
+            aria-busy={isLookingUp}
             onClick={() => setLookup(true)}
           >
-            Decode with Sourcify
+            {isLookingUp && (
+              <span
+                aria-hidden
+                className="border-muted-foreground/30 border-t-primary size-3.5 animate-spin rounded-full border-2"
+              />
+            )}
+            {isLookingUp ? 'Decoding with Sourcify' : 'Decode with Sourcify'}
           </Button>
         )}
       </Field>

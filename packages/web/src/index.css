@@ -89,8 +89,11 @@
   }
 }
 
-* {
-  border-color: var(--color-border);
+/* In the base layer so border-color utilities (e.g. warning borders) win */
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
 }
 
 body {
