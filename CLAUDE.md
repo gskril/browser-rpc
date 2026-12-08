@@ -121,6 +121,10 @@ The publish script:
 
 Note: `packages/server/web-dist` is gitignored but included in the npm tarball via the `files` list.
 
+Note: `bun build` bundles all server dependencies (hono, @hono/node-server, commander) into `dist/index.js`, so they live in `devDependencies`. The published package has no runtime dependencies. Security fixes in those packages only reach users through a new release.
+
+Note: The web package imports shared types from `packages/server/src/types.ts` via a `browser-rpc/types` path alias in `packages/web/tsconfig.json`. The server package does not export types to npm.
+
 ## Known Issues / TODOs
 
 1. **Large bundle size**: The web UI bundle is large (~1MB) due to wallet connector dependencies and viem's chain list. Could be optimized with code splitting.

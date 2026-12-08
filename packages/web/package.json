@@ -9,7 +9,6 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "browser-rpc": "workspace:*",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-router": "7.18.2",

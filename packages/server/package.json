@@ -3,9 +3,6 @@
   "version": "0.0.12",
   "description": "Local RPC proxy that routes Ethereum transactions through your browser wallet",
   "type": "module",
-  "exports": {
-    "./types": "./src/types.ts"
-  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/gskril/browser-rpc.git",
@@ -22,17 +19,16 @@
   ],
   "scripts": {
     "dev": "bun run --watch src/index.ts",
-    "build": "bun build src/index.ts --outdir dist --target node",
+    "build": "tsc --noEmit && bun build src/index.ts --outdir dist --target node",
     "start": "bun run src/index.ts",
     "start:bundled": "bun run dist/index.js",
-    "sync-web": "rm -rf web-dist && cp -r ../web/dist ./web-dist"
-  },
-  "dependencies": {
-    "@hono/node-server": "2.1.6",
-    "hono": "4.13.16",
-    "commander": "14.0.2"
+    "sync-web": "rm -rf web-dist && cp -r ../web/dist ./web-dist",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
+    "@hono/node-server": "2.1.6",
+    "hono": "4.13.16",
+    "commander": "14.0.2",
     "@types/node": "22.19.5",
     "typescript": "5.9.3"
   }
