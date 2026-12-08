@@ -89,9 +89,9 @@ When the script runs, it should:
 
 9. **UI Design System**: Industrial developer-tool aesthetic with sharp edges (no border-radius), system fonts (monospace for addresses/data), and automatic light/dark theming via CSS `prefers-color-scheme`. Teal accent color (#00E599 dark, #00A86B light). Custom wallet selector lists all detected injected wallets with inline display.
 
-11. **Calldata decoding**: The review page decodes transaction calldata with viem (no extra dependencies). Selectors resolve from a small built-in table, then from the Sourcify signature database (`api.4byte.sourcify.dev`; only the 4-byte selector is sent). A candidate signature is accepted only if re-encoding the decoded args reproduces the calldata exactly, and `bytes` args are decoded recursively (multicall, execute). Signatures not used by any verified contract are flagged. The decoder is a dynamically imported chunk to keep the main bundle small.
-
 10. **Address mismatch warning**: The UI fetches `--from` address via `/api/config` and warns if the connected wallet differs. This helps catch configuration errors before transaction submission.
+
+11. **Calldata decoding**: The review page decodes transaction calldata with viem (no extra dependencies). Selectors resolve from a small built-in table, then from the Sourcify signature database (`api.4byte.sourcify.dev`; only the 4-byte selector is sent). A candidate signature is accepted only if re-encoding the decoded args reproduces the calldata exactly, and `bytes` args are decoded recursively (multicall, execute). Signatures not used by any verified contract are flagged. The decoder is a dynamically imported chunk to keep the main bundle small.
 
 ## Publishing
 
