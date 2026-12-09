@@ -71,9 +71,39 @@ function createLocalOnlyGuard(port: number) {
   }
 }
 
+/**
+ * Security headers for every response (defense in depth for the review page,
+ * which displays untrusted calldata, typed data and signature names).
+ *
+ * - The UI loads only its own bundled assets and talks to its own origin,
+ *   plus the Sourcify signature database when the user asks to decode.
+ * - Wallet icons announced via EIP-6963 are data: URIs or https URLs.
+ * - The page can't be framed (clickjacking) and leaks no referrer.
+ */
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self'",
+  "img-src 'self' data: https:",
+  "connect-src 'self' https://api.4byte.sourcify.dev",
+  "frame-ancestors 'none'",
+  "base-uri 'none'",
+  "form-action 'none'",
+  "object-src 'none'",
+].join('; ')
+
+async function securityHeaders(c: Context, next: Next) {
+  await next()
+  c.header('Content-Security-Policy', CONTENT_SECURITY_POLICY)
+  c.header('X-Frame-Options', 'DENY')
+  c.header('X-Content-Type-Options', 'nosniff')
+  c.header('Referrer-Policy', 'no-referrer')
+}
+
 export function createServer(config: ServerConfig): Hono {
   const app = new Hono()
 
+  app.use('*', securityHeaders)
   app.use('*', createLocalOnlyGuard(config.port))
 
   // Mount API routes
