@@ -1,6 +1,11 @@
 name: Preview Release
 
-on: [push, pull_request]
+# Commit previews are immutable, so publish each commit only once: a push to a
+# PR branch would otherwise trigger both events and the second publish fails.
+on:
+  push:
+    branches: [main]
+  pull_request:
 
 permissions: {}
 
